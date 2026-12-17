@@ -83,6 +83,13 @@ where
     /// Get the base point for the group
     fn base_elem() -> Self::Elem;
 
+    /// Multiplies the base point by `scalar`. Groups with a precomputed table
+    /// of the base point should override this, it is much faster than
+    /// `base_elem() * scalar`.
+    fn mul_base(scalar: &Self::Scalar) -> Self::Elem {
+        Self::base_elem() * scalar
+    }
+
     /// Returns the identity group element
     fn identity_elem() -> Self::Elem;
 

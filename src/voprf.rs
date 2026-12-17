@@ -210,7 +210,7 @@ impl<CS: CipherSuite> VoprfServer<CS> {
     /// the group or zero.
     pub fn new_with_key(key: &[u8]) -> Result<Self> {
         let sk = CS::Group::deserialize_scalar(key)?;
-        let pk = CS::Group::base_elem() * &sk;
+        let pk = CS::Group::mul_base(&sk);
         Ok(Self { sk, pk })
     }
 

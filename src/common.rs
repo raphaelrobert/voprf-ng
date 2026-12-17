@@ -135,7 +135,7 @@ pub(crate) fn generate_proof<CS: CipherSuite, R: TryRng + TryCryptoRng>(
     let (m, z) = compute_composites::<CS, _, _>(Some(k), b, cs, ds, mode)?;
 
     let r = CS::Group::random_scalar(rng)?;
-    let t2 = a * &r;
+    let t2 = CS::Group::mul_base(&r);
     let t3 = m * &r;
 
     // Bm = GG.SerializeElement(B)
@@ -191,7 +191,7 @@ pub(crate) fn verify_proof<CS: CipherSuite>(
 ) -> Result<()> {
     // https://www.rfc-editor.org/rfc/rfc9497#section-2.2.2
     let (m, z) = compute_composites::<CS, _, _>(None, b, cs, ds, mode)?;
-    let t2 = (a * &proof.s_scalar) + &(b * &proof.c_scalar);
+    let t2 = CS::Group::mul_base(&proof.s_scalar) + &(b * &proof.c_scalar);
     let t3 = (m * &proof.s_scalar) + &(z * &proof.c_scalar);
 
     // Bm = GG.SerializeElement(B)
@@ -379,7 +379,7 @@ pub(crate) fn derive_keypair<CS: CipherSuite>(
     mode: Mode,
 ) -> Result<DeriveKeypairResult<CS>, Error> {
     let sk_s = derive_key_internal::<CS>(seed, info, mode)?;
-    let pk_s = CS::Group::base_elem() * &sk_s;
+    let pk_s = CS::Group::mul_base(&sk_s);
 
     Ok((sk_s, pk_s))
 }
