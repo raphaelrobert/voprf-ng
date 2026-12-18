@@ -210,7 +210,7 @@ impl<CS: CipherSuite> VoprfServer<CS> {
     /// the group or zero.
     pub fn new_with_key(key: &[u8]) -> Result<Self> {
         let sk = CS::Group::deserialize_scalar(key)?;
-        let pk = CS::Group::base_elem() * &sk;
+        let pk = CS::Group::mul_base(&sk);
         Ok(Self { sk, pk })
     }
 
@@ -335,11 +335,9 @@ impl<CS: CipherSuite> VoprfServer<CS> {
         &'b IE: IntoIterator<Item = &'b PreparedEvaluationElement<CS>>,
         <&'b IE as IntoIterator>::IntoIter: ExactSizeIterator,
     {
-        let g = CS::Group::base_elem();
         let proof = generate_proof(
             rng,
             self.sk,
-            g,
             self.pk,
             blinded_elements.map(|element| element.0),
             evaluation_elements.into_iter().map(|element| element.0 .0),
@@ -484,8 +482,6 @@ where
     &'a IM: 'a + IntoIterator<Item = &'a EvaluationElement<CS>>,
     <&'a IM as IntoIterator>::IntoIter: ExactSizeIterator,
 {
-    let g = CS::Group::base_elem();
-
     let blinds = clients
         .into_iter()
         // Convert to `fn` pointer to make a return type possible.
@@ -494,7 +490,6 @@ where
     let blinded_elements = clients.into_iter().map(|client| client.blinded_element);
 
     verify_proof(
-        g,
         pk,
         blinded_elements,
         evaluation_elements,

@@ -73,6 +73,10 @@ impl Group for Ristretto255 {
         RISTRETTO_BASEPOINT_POINT
     }
 
+    fn mul_base(scalar: &Self::Scalar) -> Self::Elem {
+        RistrettoPoint::mul_base(scalar)
+    }
+
     fn identity_elem() -> Self::Elem {
         RistrettoPoint::identity()
     }

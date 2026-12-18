@@ -199,7 +199,7 @@ impl<CS: CipherSuite> PoprfServer<CS> {
     /// the group or zero.
     pub fn new_with_key(key: &[u8]) -> Result<Self> {
         let sk = CS::Group::deserialize_scalar(key)?;
-        let pk = CS::Group::base_elem() * &sk;
+        let pk = CS::Group::mul_base(&sk);
         Ok(Self { sk, pk })
     }
 
@@ -354,14 +354,12 @@ impl<CS: CipherSuite> PoprfServer<CS> {
         &'b IE: IntoIterator<Item = &'b PreparedEvaluationElement<CS>>,
         <&'b IE as IntoIterator>::IntoIter: ExactSizeIterator,
     {
-        let g = CS::Group::base_elem();
         let tweak = prepared_tweak.0;
-        let tweaked_key = g * &tweak;
+        let tweaked_key = CS::Group::mul_base(&tweak);
 
         let proof = generate_proof(
             rng,
             tweak,
-            g,
             tweaked_key,
             prepared_evaluation_elements
                 .into_iter()
@@ -567,7 +565,7 @@ fn compute_tweaked_key<CS: CipherSuite>(
     // This can't fail, the size of the `input` is known.
     let m = CS::Group::hash_to_scalar::<CS::Hash>(&framed_info, &dst.as_dst()).unwrap();
 
-    let t = CS::Group::base_elem() * &m;
+    let t = CS::Group::mul_base(&m);
     let tweaked_key = t + &pk;
 
     // Check if resulting element
@@ -643,8 +641,6 @@ where
     let info = info.unwrap_or_default();
     let tweaked_key = compute_tweaked_key::<CS>(pk, Some(info))?;
 
-    let g = CS::Group::base_elem();
-
     let blinds = clients
         .into_iter()
         // Convert to `fn` pointer to make a return type possible.
@@ -653,7 +649,6 @@ where
     let blinded_elements = clients.into_iter().map(|client| client.blinded_element);
 
     verify_proof(
-        g,
         tweaked_key,
         evaluation_elements,
         blinded_elements,

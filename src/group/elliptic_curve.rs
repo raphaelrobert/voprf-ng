@@ -77,6 +77,10 @@ where
         ProjectivePoint::<Self>::generator()
     }
 
+    fn mul_base(scalar: &Self::Scalar) -> Self::Elem {
+        ProjectivePoint::<Self>::mul_by_generator(scalar)
+    }
+
     fn identity_elem() -> Self::Elem {
         ProjectivePoint::<Self>::identity()
     }
