@@ -354,14 +354,12 @@ impl<CS: CipherSuite> PoprfServer<CS> {
         &'b IE: IntoIterator<Item = &'b PreparedEvaluationElement<CS>>,
         <&'b IE as IntoIterator>::IntoIter: ExactSizeIterator,
     {
-        let g = CS::Group::base_elem();
         let tweak = prepared_tweak.0;
         let tweaked_key = CS::Group::mul_base(&tweak);
 
         let proof = generate_proof(
             rng,
             tweak,
-            g,
             tweaked_key,
             prepared_evaluation_elements
                 .into_iter()
@@ -643,8 +641,6 @@ where
     let info = info.unwrap_or_default();
     let tweaked_key = compute_tweaked_key::<CS>(pk, Some(info))?;
 
-    let g = CS::Group::base_elem();
-
     let blinds = clients
         .into_iter()
         // Convert to `fn` pointer to make a return type possible.
@@ -653,7 +649,6 @@ where
     let blinded_elements = clients.into_iter().map(|client| client.blinded_element);
 
     verify_proof(
-        g,
         tweaked_key,
         evaluation_elements,
         blinded_elements,

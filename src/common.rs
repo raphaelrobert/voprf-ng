@@ -124,7 +124,6 @@ pub struct Proof<CS: CipherSuite> {
 pub(crate) fn generate_proof<CS: CipherSuite, R: TryRng + TryCryptoRng>(
     rng: &mut R,
     k: <CS::Group as Group>::Scalar,
-    a: <CS::Group as Group>::Elem,
     b: <CS::Group as Group>::Elem,
     cs: impl ExactSizeIterator<Item = <CS::Group as Group>::Elem>,
     ds: impl ExactSizeIterator<Item = <CS::Group as Group>::Elem>,
@@ -182,7 +181,6 @@ pub(crate) fn generate_proof<CS: CipherSuite, R: TryRng + TryCryptoRng>(
 /// Can only fail with [`Error::ProofVerification`] or [`Error::Batch`].
 #[allow(clippy::many_single_char_names)]
 pub(crate) fn verify_proof<CS: CipherSuite>(
-    a: <CS::Group as Group>::Elem,
     b: <CS::Group as Group>::Elem,
     cs: impl ExactSizeIterator<Item = <CS::Group as Group>::Elem>,
     ds: impl ExactSizeIterator<Item = <CS::Group as Group>::Elem>,
